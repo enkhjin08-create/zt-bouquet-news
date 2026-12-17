@@ -45,8 +45,9 @@ a { color: var(--accent); }
 .swatch i { display: block; }
 .pick-husband .swatch i { background: #fff radial-gradient(ellipse at 35% 55%, #555 0 26%, transparent 27%); }
 .pick-husband .swatch i:first-child { background: #fff linear-gradient(#444,#444) 50% 60% / 80% 55% no-repeat; }
-.pick-newyear .swatch i { background: #f4f2ed linear-gradient(#111,#111) 50% 30% / 70% 14% no-repeat, repeating-linear-gradient(135deg, #c62828 0 4px, #f4f2ed 4px 6px, #2e7d32 6px 10px, #f4f2ed 10px 12px); }
-.pick-newyear .swatch i:first-child { background: #f4f2ed linear-gradient(#bdb8ae,#bdb8ae) 50% 60% / 60% 40% no-repeat, repeating-linear-gradient(135deg, #c62828 0 4px, #f4f2ed 4px 6px, #2e7d32 6px 10px, #f4f2ed 10px 12px); }
+.pick-newyear .swatch i { background: linear-gradient(#f4f2ed, #f4f2ed) 50% 50% / 76% 82% no-repeat, repeating-linear-gradient(135deg, #c62828 0 4px, #f4f2ed 4px 6px, #2e7d32 6px 10px, #f4f2ed 10px 12px); position: relative; }
+.pick-newyear .swatch i::before { content: ""; position: absolute; left: 24%; right: 24%; top: 20%; height: 12%; background: #111; }
+.pick-newyear .swatch i::after { content: ""; position: absolute; left: 24%; right: 24%; top: 40%; bottom: 20%; background: #bdb8ae; }
 .pick-news .swatch i { background: #e7e3dc repeating-linear-gradient(#e7e3dc 0 5px, #b9b3a8 5px 6px); }
 .pick-news .swatch i:first-child { background: #e7e3dc radial-gradient(circle at 40% 35%, #8d877d 0 22%, transparent 23%); }
 .pick-polaroid .swatch i { background: #f3c6dc radial-gradient(circle at 50% 55%, #fff 0 28%, transparent 29%); }
