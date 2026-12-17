@@ -62,7 +62,7 @@ const clean = (body) => {
   }
   const str = (v, n = 4000) => (typeof v === "string" ? v.slice(0, n) : "");
   return {
-    template: ["letter", "news", "polaroid", "booth", "scrap", "film", "sport", "missed", "party", "tulip", "spring", "husband"].includes(body.template) ? body.template : "news",
+    template: ["letter", "news", "polaroid", "booth", "scrap", "film", "sport", "missed", "party", "tulip", "spring", "husband", "newyear"].includes(body.template) ? body.template : "news",
     name: str(body.name, 80),
     date: str(body.date, 20),
     masthead: str(body.masthead, 60),
@@ -81,6 +81,8 @@ const clean = (body) => {
     l1: str(body.l1, 30),
     l2: str(body.l2, 30),
     l3: str(body.l3, 30),
+    nyv: ["couple", "mom", "dad", "friend"].includes(body.nyv) ? body.nyv : "",
+    nums: (Array.isArray(body.nums) ? body.nums : []).slice(0, 4).map((n) => str(n, 12)),
     tx: cleanTx(body.tx),
     qa: (Array.isArray(body.qa) ? body.qa : []).slice(0, 8).map((x) => ({ q: str(x?.q, 300), a: str(x?.a, 3000) })),
     wishes: (Array.isArray(body.wishes) ? body.wishes : []).slice(0, 8).map((w) => str(w, 60)),

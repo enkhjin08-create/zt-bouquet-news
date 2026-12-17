@@ -1,4 +1,4 @@
-import { TEMPLATES, SIGNS, MASTHEADS, CHEAP_TEMPLATES, OCCASIONS, renderSheet, fitAll, markSpill } from "./render.js";
+import { TEMPLATES, SIGNS, MASTHEADS, CHEAP_TEMPLATES, OCCASIONS, NY_VARIANTS, nyVariant, renderSheet, fitAll, markSpill } from "./render.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -10,6 +10,16 @@ const DEFAULT_QA = [
   "Ирээдүйд түүнд юуг хамгийн их хүсдэг вэ?",
   "Түүнтэй хамт заавал хийх юм гэж боддог зүйл бий юу?",
 ];
+
+// Шинэ жилийн загварын асуултууд: хариулт бичээгүй үед л асуултыг солино
+const qaEmpty = (qa) => !qa.some((x) => String(x.a || "").trim());
+const qaIs = (qa, list) => qa.length === list.length && qa.every((x, i) => x.q === list[i]);
+function nyQa(order, prevTpl) {
+  if (!qaEmpty(order.qa)) return;
+  const nyLists = Object.values(NY_VARIANTS).map((v) => v.qa);
+  if (order.template === "newyear") order.qa = NY_VARIANTS[nyVariant(order)].qa.map((q) => ({ q, a: "" }));
+  else if (prevTpl === "newyear" && nyLists.some((l) => qaIs(order.qa, l))) order.qa = DEFAULT_QA.map((q) => ({ q, a: "" }));
+}
 
 const today = () => {
   const d = new Date();
@@ -86,6 +96,7 @@ export const blankOrder = () => ({
   sign: "auto",
   qa: DEFAULT_QA.map((q) => ({ q, a: "" })),
   wishes: ["", "", "", "", ""],
+  nums: ["", "", "", ""],
   photos: [0, 1, 2, 3, 4, 5].map(() => ({ src: "", caption: "", x: 50, y: 50, z: 1 })),
   to: "",
   from: "",
@@ -344,6 +355,7 @@ export function createEditor({ root, mode, onChange, footer }) {
           ${MASTHEADS.includes(order.masthead) ? "" : `<div class="field"><label for="f-mast-c">Өөрийн нэр</label><input id="f-mast-c" data-k="masthead" maxlength="60" value="${esc(order.masthead)}"></div>`}
           ${order.template === "letter" ? `<div class="field"><label for="f-headline2">Гарчиг</label><input id="f-headline2" data-k="headline" maxlength="80" placeholder="Миний бүхэл болсон чамдаа" value="${esc(order.headline)}"></div>` : ""}
         </div>
+        ${has("ny") ? nyFields() : ""}
         ${has("tofrom") ? `
         <div class="row2">
           <div class="field"><label for="f-to">To (хэнд)</label><input id="f-to" data-k="to" maxlength="30" placeholder="My husband" value="${esc(order.to)}"></div>
@@ -389,12 +401,13 @@ export function createEditor({ root, mode, onChange, footer }) {
         <div class="field"><label for="f-t1">Зүүн нүүрний доод үг (зургийн доор)</label>
           <textarea id="f-t1" data-k="t1" rows="3" maxlength="1500" placeholder="Хүүхдүүдийн хэлэх үг, дурсамж г.м">${esc(order.t1 || "")}</textarea></div>` : ""}
         ${has("message") ? `
-        <div class="field"><label for="f-message">${has("hbtexts") ? "Баруун нүүрний багана (гол мэндчилгээ)" : "Мэндчилгээ"}</label>
+        <div class="field"><label for="f-message">${has("hbtexts") ? "Баруун нүүрний багана (гол мэндчилгээ)" : has("ny") ? "Захидал (нүүр хуудасны зүүн багана)" : "Мэндчилгээ"}</label>
           <textarea id="f-message" data-k="message" rows="5" maxlength="900" placeholder="Түүнд хандаж хэлэх үгээ бичээрэй">${esc(order.message)}</textarea>
           <p class="count" id="cnt-message"></p></div>` : ""}
         ${has("hbtexts") ? `
         <div class="field"><label for="f-t2">Баруун нүүрний доод үг (зургийн доор)</label>
           <textarea id="f-t2" data-k="t2" rows="3" maxlength="1500" placeholder="Чамдаа үргэлж хайртай шүү">${esc(order.t2 || "")}</textarea></div>` : ""}
+        ${has("ny") ? nyFields2() : ""}
         ${has("wishes") ? `
         <div class="field"><label>Түүнийг тодорхойлох богино үгс</label>
           <div class="wishes">${order.wishes.map((w, i) => `<input id="w-${i}" data-wish="${i}" maxlength="28" placeholder="${["Миний хайртай", "Эгэл даруу", "Үргэлж инээмсэглэдэг", "Гэр бүлийн гол", "Хамгийн сайн найз"][i] || ""}" value="${esc(w)}">`).join("")}</div></div>` : ""}
@@ -449,6 +462,36 @@ export function createEditor({ root, mode, onChange, footer }) {
     form.querySelectorAll("textarea[data-k], textarea[data-a], input[data-k], input[data-cap], input[data-wish]").forEach(latHint);
     updateGo3();
     dlMap?.map.remove(); dlMap = null; dlType = null; refreshDelivery();
+  }
+
+  function nyFields() {
+    const v = nyVariant(order);
+    return `
+        <div class="row2">
+          <div class="field"><label for="f-nyv">Хэнд зориулсан хувилбар</label>
+            <select id="f-nyv" data-nyv="1">${Object.entries(NY_VARIANTS).map(([k, x]) => `<option value="${k}" ${v === k ? "selected" : ""}>${x.label}</option>`).join("")}</select></div>
+          <div class="field"><label for="f-from">Хэнээс (таны нэр)</label><input id="f-from" data-k="from" maxlength="30" placeholder="${v === "mom" || v === "dad" ? "Хүүхдүүд чинь" : "Анужин"}" value="${esc(order.from)}"></div>
+        </div>`;
+  }
+  function nyFields2() {
+    const v = nyVariant(order), par = v === "mom" || v === "dad";
+    const stats = par ? ["удаа гэртээ хамт хооллосон", "удаа утсаар ярьсан", "удаа «идсэн үү?» гэж асуусан", "удаа бидний төлөө санаа зовсон"]
+      : ["удаа хамт кино үзсэн", "аялал, гадагш гарсан өдөр", "аяга кофе хамт уусан", v === "friend" ? "мессеж, мэм илгээлцсэн" : "удаа «хайртай шүү» гэсэн"];
+    return `
+        <div class="field"><label for="f-t2">Яагаад оны шилдэг вэ? (1–2 өгүүлбэр)</label>
+          <textarea id="f-t2" data-k="t2" rows="2" maxlength="300" placeholder="Учир нь чи өдөр бүр намайг инээлгэдэг.">${esc(order.t2 || "")}</textarea></div>
+        <div class="field"><label>Онцлох 5 мөч (сар · юу болсон)</label>
+          <div class="wishes">${order.wishes.map((w, i) => `<input id="w-${i}" data-wish="${i}" maxlength="40" placeholder="${["3-р сар · Анх хамтдаа аялсан", "5-р сар · Бороонд норсон өдөр", "7-р сар · Наадмаар хөдөө", "9-р сар · Шөнөжин ярьсан", "12-р сар · Анхны цас"][i]}" value="${esc(w)}">`).join("")}</div></div>
+        <div class="field"><label>${par ? "Шинэ онд танд өгөх 3 амлалт" : "Шинэ онд хамт хийх 3 зүйл"}</label>
+          <div class="wishes">
+            <input id="f-l1" data-k="l1" maxlength="30" placeholder="${par ? "Илүү олон удаа ирж уулзана" : "Далайд хамт аялах"}" value="${esc(order.l1 || "")}">
+            <input id="f-l2" data-k="l2" maxlength="30" placeholder="${par ? "Хамтдаа аялалд гарна" : "Хамт бүжиглэж сурах"}" value="${esc(order.l2 || "")}">
+            <input id="f-l3" data-k="l3" maxlength="30" placeholder="${par ? "Өдөр бүр утасдана" : "Ням гаригийн өглөөний цай"}" value="${esc(order.l3 || "")}">
+          </div></div>
+        <div class="field"><label>Тоо баримт (ойролцоо тоо бичихэд болно)</label>
+          <div class="row2">${stats.map((lab, i) => `<div class="field"><label for="n-${i}">… ${lab}</label><input id="n-${i}" data-num="${i}" maxlength="12" placeholder="${i === 3 ? "∞" : ["24", "17", "130"][i]}" value="${esc(order.nums?.[i] || "")}"></div>`).join("")}</div></div>
+        <div class="field"><label for="f-t1">Онцгой мэдээ (хоосон бол бэлэн бичвэр орно)</label>
+          <textarea id="f-t1" data-k="t1" rows="3" maxlength="400" placeholder="Эх сурвалжийн мэдээлснээр…">${esc(order.t1 || "")}</textarea></div>`;
   }
 
   function flowersHtml() {
@@ -587,7 +630,9 @@ export function createEditor({ root, mode, onChange, footer }) {
       // Сонины нэрийг хэрэглэгч өөрчлөөгүй бол шинэ загварын анхны нэрийг тавина
       const defOf = (k) => TEMPLATES[k]?.mast || "BIRTHDAY TIMES";
       if (!order.masthead || order.masthead === defOf(order.template)) order.masthead = defOf(t.value);
+      const prevTpl = order.template;
       order.template = t.value;
+      nyQa(order, prevTpl);
       selected = -1;
       selectText(null); selectFrame(null);
       buildForm();
@@ -672,11 +717,13 @@ export function createEditor({ root, mode, onChange, footer }) {
       return;
     }
     if (d.occ) { order.occ = t.value; buildForm(); render(); return; }
+    if (d.nyv) { order.nyv = t.value; nyQa(order, "newyear"); buildForm(); render(); return; }
     if (d.addr) { order.delivery.address = t.value; onChange?.(order); return; }
     if (d.k) order[d.k] = t.value;
     else if (d.c) order.contact[d.c] = t.value;
     else if (d.cap) order.photos[+d.cap].caption = t.value;
     else if (d.wish) order.wishes[+d.wish] = t.value;
+    else if (d.num) (order.nums ||= ["", "", "", ""])[+d.num] = t.value;
     else if (d.q) order.qa[+d.q].q = t.value;
     else if (d.a) order.qa[+d.a].a = t.value;
     else if (d.zoom) order.photos[+d.zoom].z = +t.value;
@@ -854,6 +901,7 @@ export function createEditor({ root, mode, onChange, footer }) {
     order = { ...b, ...o, contact: { ...b.contact, ...(o.contact || {}) } };
     order.photos = [0, 1, 2, 3, 4, 5].map((i) => ({ ...b.photos[i], ...(o.photos?.[i] || {}) }));
     order.wishes = [0, 1, 2, 3, 4].map((i) => o.wishes?.[i] || "");
+    order.nums = [0, 1, 2, 3].map((i) => o.nums?.[i] || "");
     if (!Array.isArray(o.qa)) order.qa = b.qa;
     order.tx = o.tx && typeof o.tx === "object" ? o.tx : {};
     order.flowers = { ...b.flowers, ...(o.flowers || {}), items: Array.isArray(o.flowers?.items) ? o.flowers.items.map((x) => ({ ...x })) : [] };

@@ -520,12 +520,178 @@ function husband(o) {
   </section>`;
 }
 
-export const MASTHEADS = ["BIRTHDAY TIMES", "ХҮНДЭТ БАГШДАА", "MISSED YOU", "ВАЛЕНТИНЫ МЭДЭЭ", "ХАВРЫН МЭДЭЭ", "БАЯРЫН МЭДЭЭ", "ЭЭЖИЙН МЭДЭЭ", "НАЙЗЫН МЭДЭЭ"];
+// ───── Шинэ жилийн сонин: агаарын шуудангийн хүрээтэй, 3 баганатай ─────
+const NYW = {
+  couple: { w: "хайрт", instr: "хайртаар", voc: null, gen: null },
+  mom: { w: "ээж", instr: "ээжээр", voc: "ээж ээ", gen: "ээжийн" },
+  dad: { w: "аав", instr: "ааваар", voc: "аав аа", gen: "аавын" },
+  friend: { w: "найз", instr: "найзаар", voc: null, gen: null },
+};
+export const NY_VARIANTS = {
+  couple: { label: "Хайртдаа", qa: ["Энэ жилийн хамгийн гоё өдөр аль нь байсан бэ?", "Хамгийн их инээлгэсэн зүйл юу вэ?", "Шинэ онд юуг хүсэж байна?"] },
+  mom: { label: "Ээждээ", qa: ["Таны залуу насны хамгийн гоё дурсамж юу вэ?", "Бидэнд өгөх нэг зөвлөгөө?", "Шинэ онд юу хүсэж байна?"] },
+  dad: { label: "Аавдаа", qa: ["Таны залуу насны хамгийн гоё дурсамж юу вэ?", "Бидэнд өгөх нэг зөвлөгөө?", "Шинэ онд юу хүсэж байна?"] },
+  friend: { label: "Найздаа", qa: ["Бидний анх танилцсан өдрийг санаж байна уу?", "Хамгийн их инээлгэсэн зүйл юу вэ?", "Шинэ онд юуг хүсэж байна?"] },
+};
+export const nyVariant = (o) => (NY_VARIANTS[o?.nyv] ? o.nyv : "couple");
+function nyCopy(v, yr, next) {
+  const k = NYW[v], par = v === "mom" || v === "dad";
+  if (par) return {
+    price: "Үнэ: талархал", nameS: v === "mom" ? "Сарантуяа" : "Батбаяр",
+    sub: "Редакц санал нэгтэй шийдэв: энэ гэр бүлийн зүрх, бидний хамгийн том дэмжигч бол та.",
+    letterHead: "Хүүхдүүдийн үг",
+    letterS: `${k.voc[0].toUpperCase() + k.voc.slice(1)}, энэ жил ч гэсэн биднийг үргэлж дэмжиж, санаа тавьсанд баярлалаа. Таны хайр, халамж бидний хамгийн том хүч. Та бол бидний бахархал.`,
+    signWord: "Хайртай", fromS: "Хүүхдүүд чинь",
+    momentsHead: "Гэр бүлийн 5 дурсамж",
+    momentsS: ["2-р сар · Цагаан сараар бүгдээрээ", "5-р сар · Зуслан руу нүүсэн", "7-р сар · Наадмаар хөдөө", "9-р сар · Хичээлийн шинэ жил", "12-р сар · Анхны цас"],
+    whyS: "Учир нь та хэчнээн завгүй байсан ч бидний төлөө үргэлж цаг гаргадаг.",
+    listHead: `${next} онд танд өгөх 3 амлалт`, listS: ["Илүү олон удаа ирж уулзана", "Хамтдаа аялалд гарна", "Өдөр бүр утасдана"],
+    news: () => `Эх сурвалжийн мэдээлснээр шинэ жилийн ширээн дээр ${k.gen} гарын амттай хоол заавал байх болно. Гэр бүлийнхэн бүгдээрээ ирэхээр төлөвлөж байна.`,
+    greet: () => `Шинэ оны мэнд хүргэе, ${k.voc}!`, greetSub: "Эрүүл энх, аз жаргалтай байгаарай <3",
+    qaS: ["Аавтайгаа анх танилцсан тэр бүжгийн үдэш.", "Хүнд сайн хандвал сайн нь өөрт чинь эргэж ирнэ.", "Хүүхдүүд маань эрүүл, аз жаргалтай байхыг."],
+    stats: ["удаа гэртээ хамт хооллосон", "удаа утсаар ярьсан", "удаа «идсэн үү?» гэж асуусан", "удаа бидний төлөө санаа зовсон"],
+    numsS: ["52", "300", "1000", "∞"],
+    weather: "гэрт дулаахан, бууз уурлана.",
+    ads: () => [["ТАЛАРХАЛ", `Бүх зүйлийн төлөө баярлалаа, ${k.voc}.`], ["ХАЙЖ БАЙНА", "Таны гарын амттай хоол. Шинэ жилээр гэртээ очно."], ["МЭДЭГДЭЛ", `${next} онд илүү олон удаа утасдаж, уулзахаа амлаж байна.`]],
+  };
+  const friend = v === "friend";
+  return {
+    price: friend ? "Үнэ: нэг аяга кофе" : "Үнэ: хайр", nameS: friend ? "Номин" : "Тэмүүлэн",
+    sub: friend ? "Редакц санал нэгтэй шийдэв: энэ жил хамгийн их инээлгэсэн, хамгийн их дэмжсэн найз бол чи."
+      : "Редакц санал нэгтэй шийдэв: энэ жил хамгийн их инээлгэсэн, хамгийн их тэвэрсэн хүн бол чи.",
+    letterHead: friend ? "Найзын үг" : "Хайрын захидал",
+    letterS: friend ? "Хэцүү үед хажууд байж, гоё үед хамт инээсэнд баярлалаа. Чамтай найз болсон нь миний аз. Ирэх жил ч гэсэн хамтдаа олон гоё дурсамж бүтээцгээе."
+      : "Энэ жил бид хамтдаа олон зүйлийг даван туулсан. Хэцүү өдөр ч, гоё өдөр ч хажууд минь байсанд баярлалаа. Чамгүйгээр энэ жил ийм гоё болохгүй байсан.",
+    signWord: friend ? "Найз чинь" : "Хайртай", fromS: friend ? "Ану" : "Анужин",
+    momentsHead: friend ? `Бидний ${yr} оны 5 мөч` : `${yr} оны онцлох 5 мөч`,
+    momentsS: ["3-р сар · Анх хамтдаа аялсан", "5-р сар · Бороонд норсон өдөр", "7-р сар · Наадмаар хөдөө", "9-р сар · Шөнөжин ярьсан", "12-р сар · Анхны цас"],
+    whyS: friend ? "Учир нь чи хэзээ ч залгахад утсаа авдаг, хамгийн муу хошигнолд минь ч инээдэг."
+      : "Учир нь чи өдөр бүр намайг инээлгэж, хэцүү үед минь хамгийн түрүүнд хажууд ирдэг.",
+    listHead: `${next} онд хамт хийх 3 зүйл`,
+    listS: friend ? ["Далайд хамт аялах", "Дуртай хамтлагийн тоглолт үзэх", "Хамт шинэ спорт сурах"] : ["Далайд хамт аялах", "Хамт бүжиглэж сурах", "Ням гаригийн өглөөний цай"],
+    news: (n) => friend ? `Эх сурвалжийн мэдээлснээр ${n} ${next} онд ч гэсэн хамгийн инээдтэй мэмүүдийг илгээх төлөвтэй байна. Редакц бэлэн байна.`
+      : `Эх сурвалжийн мэдээлснээр ${n} ${next} онд ч гэсэн хамгийн их хайрлагдах хүн хэвээр үлдэнэ. Редакц энэ мэдээг баталж байна.`,
+    greet: (n) => `Шинэ оны мэнд хүргэе, ${n}!`, greetSub: friend ? `${next} он ч гэсэн найзууд хэвээрээ <3` : `${next} он ч гэсэн хамтдаа <3`,
+    qaS: friend ? ["Мэдээж. Автобусанд суудал булаалдаад найзууд болсон.", "Шөнө дунд бууз хайж хотыг тойрсон тэр өдөр.", "Бид хоёр ирэх жил хамтдаа далай харахыг."]
+      : ["Анхны цас орсон өдөр гудамжаар алхсан минь.", "Хоол хийх гээд гал тогоогоо утаагаар дүүргэсэн.", "Ирэх жил ч гэсэн яг ингэж хамтдаа байхыг."],
+    stats: friend ? ["удаа хамт кино үзсэн", "аялал, гадагш гарсан өдөр", "аяга кофе хамт уусан", "мессеж, мэм илгээлцсэн"]
+      : ["удаа хамт кино үзсэн", "аялал, гадагш гарсан өдөр", "аяга кофе хамт уусан", "удаа «хайртай шүү» гэсэн"],
+    numsS: ["24", "17", "130", "∞"],
+    weather: friend ? "найзуудтайгаа дулаахан, инээдээр бүрхэг." : "зүрхэнд дулаахан, хайраар бүрхэг.",
+    ads: (n) => friend ? [["ХАЙЖ БАЙНА", `${next} онд ч гэсэн хамт галзуурах найз. Туршлагатай. Холбоо барих: ${n}`], ["ОЛДСОН", "Хамгийн шилдэг найз. Эзэн нь би. Буцааж өгөхгүй."], ["ЗАРНА", `Зарахгүй. Чамтай өнгөрүүлсэн ${yr} он үнэлж баршгүй.`]]
+      : [["ХАЙЖ БАЙНА", `${next} онд ч гэсэн хамт байх нэг хүн. Туршлагатай. Холбоо барих: ${n}`], ["ОЛДСОН", `Миний зүрх. Эзэн нь ${n}. Буцааж өгөхгүй.`], ["ЗАРНА", `Зарахгүй. Чамтай өнгөрүүлсэн ${yr} он үнэлж баршгүй.`]],
+  };
+}
+const filled = (v) => v != null && String(v).trim() !== "";
+const nyPh = (ph, i, cls, cap) => `<figure class="ny-ph ${cls}" data-fr="ny${i}">${photo(ph[i], "", i, { gray: true })}${cap ? `<figcaption>${cap}</figcaption>` : ""}</figure>`;
+const nyTop = (mast, right, yr) => `
+    <div class="ny-top">
+      <div class="ny-side">@zuvhuntuund</div>
+      <div class="ny-badge"><div class="ny-bt fitw" data-tb="mast">${esc(mast)}</div><div class="ny-bn">ДУГААР № ${yr}</div></div>
+      <div class="ny-side r">${right}</div>
+    </div>`;
+const nyStrip = (left, pill, right) => `<div class="ny-strip"><span>${left}</span><span class="ny-pill">${pill}</span><span class="ny-it">${right}</span></div>`;
+function newyear(o) {
+  const ph = o.photos || [];
+  const v = nyVariant(o), k = NYW[v];
+  const p = parseDate(o.date);
+  const yr = p ? (p.m >= 7 ? p.y : p.y - 1) : new Date().getFullYear();
+  const next = yr + 1;
+  const c = nyCopy(v, yr, next);
+  const mast = o.masthead || "ЗӨВХӨН ТҮҮНД ТАЙМС";
+  const nm = or(o.name, c.nameS);
+  const greetName = k.voc ? "" : nm;
+  const from = or(o.from, c.fromS);
+  const dShort = p ? `${p.y}.${pad(p.m)}.${pad(p.d)}` : "";
+  const W = k.w[0].toUpperCase() + k.w.slice(1);
+  const ag = (...vals) => (vals.some(filled) ? "" : " ny-allghost");
+  const moments = [0, 1, 2, 3, 4].map((i) => `<li>${or(o.wishes?.[i], c.momentsS[i])}</li>`).join("");
+  const plans = ["l1", "l2", "l3"].map((f, i) => `<li>${or(o[f], c.listS[i])}</li>`).join("");
+  const qa = (o.qa || []).filter((x) => filled(x.q)).slice(0, 4);
+  const qaHtml = qa.map((x, i) => `<p class="q">— ${esc(x.q)}</p><p class="a">— ${or(x.a, c.qaS[i] || "Хариултаа энд бичнэ.")}</p>`).join("");
+  const nums = o.nums || [];
+  const stats = c.stats.map((lab, i) => `<div class="ny-stat"><b>${i === 3 && !filled(nums[3]) ? "∞" : or(nums[i], c.numsS[i])}</b><span>${lab}</span></div>`).join("");
+  const ads = c.ads(nm).map(([t, txt]) => `<div class="ny-ad"><b>${t}</b><span>${txt}</span></div>`).join("");
+  const news = filled(o.t1) ? nl(o.t1) : c.news(nm);
+  return `
+  <section class="page ny-page ny-back">
+    <div class="ny-in">
+    ${nyTop(mast, "2-р нүүр", next)}
+    <div class="ny-title b">ШИНЭ ЖИЛ</div>
+    ${nyStrip(dateMn(o.date), "Ярилцлага · Тоо баримт · Зар", c.price)}
+    <div class="ny-cols">
+      <div class="ny-col">
+        <h3 class="ny-h">Онцгой ярилцлага: ${k.voc ? W : nm}</h3>
+        ${nyPh(ph, 3, "g b1")}
+        <div class="ny-qa fit${ag(...qa.map((x) => x.a))}" data-base="10.9" data-tb="qa">${qaHtml}</div>
+      </div>
+      <div class="ny-col">
+        <h3 class="ny-h">Тоогоор: ${yr} он</h3>
+        ${stats}
+        ${nyPh(ph, 4, "g b2")}
+        <div class="ny-box"><b>Цаг агаарын мэдээ</b><span>Шинэ жилийн шөнө: ${c.weather} Агаарын хэм +∞°.</span></div>
+      </div>
+      <div class="ny-col">
+        <h3 class="ny-h">Зар мэдээ</h3>
+        ${ads}
+        ${nyPh(ph, 5, "g b3")}
+      </div>
+    </div>
+    <div class="ny-brand"><b>&lt;3 Зөвхөн түүнд цэцэгс</b><span>Энэ сонинг цэцгийн баглаанд ороож, зөвхөн түүнд зориулан хэвлэв.</span><span class="u">bouquet.zuvhuntuund.com</span></div>
+    </div>
+  </section>
+  <section class="page ny-page ny-front">
+    <div class="ny-in">
+    ${nyTop(mast, dShort, next)}
+    <div class="ny-title">ШИНЭ ЖИЛ</div>
+    ${nyStrip(dateMn(o.date), `Шинэ жилийн тусгай дугаар · ${NY_VARIANTS[v].label}`, c.price)}
+    <div class="ny-head">
+      <h2 class="fitw" data-tb="headline">Оны шилдэг ${k.w}: ${nm}</h2>
+      <p>${c.sub}</p>
+    </div>
+    <div class="ny-cols">
+      <div class="ny-col">
+        <div class="ny-sec${ag(o.message)}">
+          <h3 class="ny-h">${c.letterHead}</h3>
+          <div class="ny-txt ny-letter fit" data-base="10.9" data-tb="msg"><p>${or(o.message, c.letterS)}</p></div>
+          <p class="ny-sign">${c.signWord}, ${from}</p>
+        </div>
+        <div class="ny-sec${ag(...(o.wishes || []))}">
+          <h3 class="ny-h">${c.momentsHead}</h3>
+          <ul class="ny-list">${moments}</ul>
+        </div>
+        ${nyPh(ph, 1, "g f1")}
+      </div>
+      <div class="ny-col">
+        ${nyPh(ph, 0, "g hero")}
+        <div class="ny-sec${ag(o.t2)}">
+          <h3 class="ny-h">Оны шилдэг ${k.w}</h3>
+          <div class="ny-txt ny-why fit" data-base="10.9" data-tb="t2"><p>${nm} ${yr} оны шилдэг ${k.instr} шалгарлаа. ${or(o.t2, c.whyS)}</p></div>
+        </div>
+        <div class="ny-sec${ag(o.l1, o.l2, o.l3)}">
+          <h3 class="ny-h">${c.listHead}</h3>
+          <ol class="ny-list n">${plans}</ol>
+        </div>
+      </div>
+      <div class="ny-col">
+        <h3 class="ny-h">Онцгой мэдээ</h3>
+        <div class="ny-txt ny-news fit" data-base="10.9" data-tb="t1"><p>${news}</p></div>
+        ${nyPh(ph, 2, "g f3")}
+        <div class="ny-greet"><b>${c.greet(greetName)}</b><span>${c.greetSub}</span></div>
+      </div>
+    </div>
+    <div class="ny-foot"><span>Энэ сонинг ${filled(o.from) ? `${esc(o.from)} танд зориулан захиалав` : "танд зориулан хэвлэв"}</span><span class="u">bouquet.zuvhuntuund.com</span></div>
+    </div>
+  </section>`;
+}
+
+export const MASTHEADS = ["BIRTHDAY TIMES", "ХҮНДЭТ БАГШДАА", "MISSED YOU", "ВАЛЕНТИНЫ МЭДЭЭ", "ХАВРЫН МЭДЭЭ", "БАЯРЫН МЭДЭЭ", "ЭЭЖИЙН МЭДЭЭ", "НАЙЗЫН МЭДЭЭ", "ЗӨВХӨН ТҮҮНД ТАЙМС", "ШИНЭ ЖИЛИЙН МЭДЭЭ"];
 
 export const CHEAP_TEMPLATES = ["tulip", "spring"];
 export const TEMPLATES = {
   tulip: { label: "Энгийн мэндчилгээ", cheap: true, mast: "ХҮНДЭТ БАГШДАА", render: tulip, photos: [], fields: ["masthead", "message"] },
   spring: { label: "Хаврын мэдээ", cheap: true, mast: "ХАВРЫН МЭДЭЭ", render: spring, photos: [], fields: ["masthead", "message"] },
+  newyear: { label: "Шинэ жилийн сонин", mast: "ЗӨВХӨН ТҮҮНД ТАЙМС", render: newyear, photos: ["Гол зураг (нүүр, дунд багана)", "Нүүр, зүүн баганын зураг", "Нүүр, баруун баганын зураг", "Ярилцлагын зураг (ар нүүр)", "Ар нүүр, дунд баганын зураг", "Ар нүүр, баруун баганын зураг"], fields: ["name", "masthead", "ny", "message", "qa"] },
   husband: { label: "Нөхөртөө", render: husband, photos: ["Баруун нүүрний гол зураг", "Зүүн нүүрний том зураг"], fields: ["masthead", "message", "hbtexts"] },
   letter: { label: "Захидал сонин", render: letter, photos: ["Том зураг (зүүн нүүр)", "Фото бүхээг 1", "Фото бүхээг 2", "Фото бүхээг 3"], fields: ["name", "masthead", "headline", "message", "captions"] },
   news: { label: "Хар цагаан сонин", render: news, photos: ["Гол зураг (баруун нүүр)", "Зураг 2", "Зураг 3", "Зураг 4"], fields: ["name", "occasion", "edition", "masthead", "qa", "message", "captions"] },
