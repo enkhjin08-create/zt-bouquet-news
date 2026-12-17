@@ -614,7 +614,7 @@ function newyear(o) {
   const ads = c.ads(nm).map(([t, txt]) => `<div class="ny-ad"><b>${t}</b><span>${txt}</span></div>`).join("");
   const news = filled(o.t1) ? nl(o.t1) : c.news(nm);
   return `
-  <section class="page ny-page ny-back">
+  <section class="page ny-page ny-back ny-v-${v}">
     <div class="ny-in">
     ${nyTop(mast, "2-р нүүр", next)}
     <div class="ny-title b">ШИНЭ ЖИЛ</div>
@@ -640,7 +640,7 @@ function newyear(o) {
     <div class="ny-brand"><b>&lt;3 Зөвхөн түүнд цэцэгс</b><span>Энэ сонинг цэцгийн баглаанд ороож, зөвхөн түүнд зориулан хэвлэв.</span><span class="u">bouquet.zuvhuntuund.com</span></div>
     </div>
   </section>
-  <section class="page ny-page ny-front">
+  <section class="page ny-page ny-front ny-v-${v}">
     <div class="ny-in">
     ${nyTop(mast, dShort, next)}
     <div class="ny-title">ШИНЭ ЖИЛ</div>

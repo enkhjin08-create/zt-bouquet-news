@@ -340,6 +340,7 @@ export function createEditor({ root, mode, onChange, footer }) {
 
       <h2 class="step"><b>${slots.length ? 3 : 2}</b>Үгээ бичнэ үү</h2>
       <div class="fields">
+        ${has("ny") ? nyFields() : ""}
         <div class="row2">
           ${has("name") ? `<div class="field"><label for="f-name">Хэнд зориулах вэ?</label><input id="f-name" data-k="name" maxlength="40" placeholder="Жишээ: Хонгорзул" value="${esc(order.name)}"></div>` : ""}
           ${has("occasion") ? `<div class="field"><label for="f-occ">Ямар баяр вэ?</label><select id="f-occ" data-occ="1">${Object.entries(OCCASIONS).map(([k, v]) => `<option value="${k}" ${(order.occ || "birthday") === k ? "selected" : ""}>${v.label}</option>`).join("")}</select></div>
@@ -355,7 +356,6 @@ export function createEditor({ root, mode, onChange, footer }) {
           ${MASTHEADS.includes(order.masthead) ? "" : `<div class="field"><label for="f-mast-c">Өөрийн нэр</label><input id="f-mast-c" data-k="masthead" maxlength="60" value="${esc(order.masthead)}"></div>`}
           ${order.template === "letter" ? `<div class="field"><label for="f-headline2">Гарчиг</label><input id="f-headline2" data-k="headline" maxlength="80" placeholder="Миний бүхэл болсон чамдаа" value="${esc(order.headline)}"></div>` : ""}
         </div>
-        ${has("ny") ? nyFields() : ""}
         ${has("tofrom") ? `
         <div class="row2">
           <div class="field"><label for="f-to">To (хэнд)</label><input id="f-to" data-k="to" maxlength="30" placeholder="My husband" value="${esc(order.to)}"></div>

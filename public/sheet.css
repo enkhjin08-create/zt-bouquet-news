@@ -594,6 +594,14 @@
 .ny-brand b { font-size: 13.5pt; font-weight: 700; }
 .ny-ph .ph img { filter: grayscale(1) contrast(1.05); }
 /* Захиалагч бичээгүй хэсэг админ болон хэвлэхэд харагдахгүй */
+/* Хувилбар бүр өөрийн өнгөтэй: хүрээний судал, гарчиг, онцлох хэсгүүд */
+.t-newyear .page.ny-v-couple { --s1: #c62828; --s2: #ff6698; --acc: #b3122e; --np: #fbf2f0; }
+.t-newyear .page.ny-v-mom { --s1: #ff6698; --s2: #2e7d32; --acc: #b8346a; --np: #f8f3ea; }
+.t-newyear .page.ny-v-dad { --s1: #1f3a7a; --s2: #c62828; --acc: #1f3a7a; --np: #f1f1ec; }
+.t-newyear .page.ny-v-friend { --s1: #0f4b42; --s2: #ff6698; --acc: #0f4b42; --np: #f1f4ef; }
+.ny-page .ny-title, .ny-page .ny-stat b, .ny-page .ny-greet b, .ny-page .ny-ad b, .ny-page .ny-head h2 { color: var(--acc, var(--ink)); }
+.ny-page .ny-pill { background: var(--acc, var(--ink)); }
+.ny-page .ny-badge, .ny-page .ny-greet { border-color: var(--acc, var(--ink)); }
 .hide-ghosts .sheet .ny-allghost { display: none; }
 
 /* ── Хэвлэх ── */
