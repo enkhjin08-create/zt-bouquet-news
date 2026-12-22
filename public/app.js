@@ -97,6 +97,7 @@ export const blankOrder = () => ({
   qa: DEFAULT_QA.map((q) => ({ q, a: "" })),
   wishes: ["", "", "", "", ""],
   nums: ["", "", "", ""],
+  nyx: [],
   photos: [0, 1, 2, 3, 4, 5].map(() => ({ src: "", caption: "", x: 50, y: 50, z: 1 })),
   to: "",
   from: "",
@@ -474,7 +475,7 @@ export function createEditor({ root, mode, onChange, footer }) {
         </div>`;
   }
   function nyFields2() {
-    const v = nyVariant(order), par = v === "mom" || v === "dad";
+    const v = nyVariant(order), par = v === "mom" || v === "dad", hide = (k) => !!order.nyx?.includes(k);
     const stats = par ? ["удаа гэртээ хамт хооллосон", "удаа утсаар ярьсан", "удаа «идсэн үү?» гэж асуусан", "удаа бидний төлөө санаа зовсон"]
       : ["удаа хамт кино үзсэн", "аялал, гадагш гарсан өдөр", "аяга кофе хамт уусан", v === "friend" ? "мессеж, мэм илгээлцсэн" : "удаа «хайртай шүү» гэсэн"];
     return `
@@ -488,7 +489,10 @@ export function createEditor({ root, mode, onChange, footer }) {
             <input id="f-l2" data-k="l2" maxlength="30" placeholder="${par ? "Хамтдаа аялалд гарна" : "Хамт бүжиглэж сурах"}" value="${esc(order.l2 || "")}">
             <input id="f-l3" data-k="l3" maxlength="30" placeholder="${par ? "Өдөр бүр утасдана" : "Ням гаригийн өглөөний цай"}" value="${esc(order.l3 || "")}">
           </div></div>
-        <div class="field"><label>Тоо баримт (ойролцоо тоо бичихэд болно)</label>
+        <div class="field"><label>Ар нүүрэнд оруулах хэсэг</label>
+          <label><input type="checkbox" data-nyx="nums" ${hide("nums") ? "" : "checked"}> Тоогоор (тоо баримт)</label>
+          <label><input type="checkbox" data-nyx="ads" ${hide("ads") ? "" : "checked"}> Зар мэдээ</label></div>
+        <div class="field" ${hide("nums") ? "hidden" : ""}><label>Тоо баримт (ойролцоо тоо бичихэд болно)</label>
           <div class="row2">${stats.map((lab, i) => `<div class="field"><label for="n-${i}">… ${lab}</label><input id="n-${i}" data-num="${i}" maxlength="12" placeholder="${i === 3 ? "∞" : ["24", "17", "130"][i]}" value="${esc(order.nums?.[i] || "")}"></div>`).join("")}</div></div>
         <div class="field"><label for="f-t1">Онцгой мэдээ (хоосон бол бэлэн бичвэр орно)</label>
           <textarea id="f-t1" data-k="t1" rows="3" maxlength="400" placeholder="Эх сурвалжийн мэдээлснээр…">${esc(order.t1 || "")}</textarea></div>`;
@@ -718,6 +722,10 @@ export function createEditor({ root, mode, onChange, footer }) {
     }
     if (d.occ) { order.occ = t.value; buildForm(); render(); return; }
     if (d.nyv) { order.nyv = t.value; nyQa(order, "newyear"); buildForm(); render(); return; }
+    if (d.nyx) {
+      order.nyx = (order.nyx || []).filter((x) => x !== d.nyx).concat(t.checked ? [] : [d.nyx]);
+      buildForm(); render(); return;
+    }
     if (d.addr) { order.delivery.address = t.value; onChange?.(order); return; }
     if (d.k) order[d.k] = t.value;
     else if (d.c) order.contact[d.c] = t.value;
@@ -902,6 +910,7 @@ export function createEditor({ root, mode, onChange, footer }) {
     order.photos = [0, 1, 2, 3, 4, 5].map((i) => ({ ...b.photos[i], ...(o.photos?.[i] || {}) }));
     order.wishes = [0, 1, 2, 3, 4].map((i) => o.wishes?.[i] || "");
     order.nums = [0, 1, 2, 3].map((i) => o.nums?.[i] || "");
+    order.nyx = Array.isArray(o.nyx) ? [...o.nyx] : [];
     if (!Array.isArray(o.qa)) order.qa = b.qa;
     order.tx = o.tx && typeof o.tx === "object" ? o.tx : {};
     order.flowers = { ...b.flowers, ...(o.flowers || {}), items: Array.isArray(o.flowers?.items) ? o.flowers.items.map((x) => ({ ...x })) : [] };

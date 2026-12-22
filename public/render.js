@@ -608,34 +608,48 @@ function newyear(o) {
   const moments = [0, 1, 2, 3, 4].map((i) => `<li>${or(o.wishes?.[i], c.momentsS[i])}</li>`).join("");
   const plans = ["l1", "l2", "l3"].map((f, i) => `<li>${or(o[f], c.listS[i])}</li>`).join("");
   const qa = (o.qa || []).filter((x) => filled(x.q)).slice(0, 4);
-  const qaHtml = qa.map((x, i) => `<p class="q">— ${esc(x.q)}</p><p class="a">— ${or(x.a, c.qaS[i] || "Хариултаа энд бичнэ.")}</p>`).join("");
+  const qaItems = qa.map((x, i) => `<p class="q">— ${esc(x.q)}</p><p class="a">— ${or(x.a, c.qaS[i] || "Хариултаа энд бичнэ.")}</p>`);
+  // Захиалга бүрээр «Тоогоор», «Зар мэдээ» хэсгийг хасаж болно
+  const noNums = !!o.nyx?.includes("nums"), noAds = !!o.nyx?.includes("ads"), wide = noNums && noAds;
+  const split = wide && qa.length > 1 ? qa.length - 1 : qa.length; // өргөн хувилбарт сүүлийн асуултыг дунд баганад гаргана
+  const qaHtml = qaItems.slice(0, split).join("");
   const nums = o.nums || [];
   const stats = c.stats.map((lab, i) => `<div class="ny-stat"><b>${i === 3 && !filled(nums[3]) ? "∞" : or(nums[i], c.numsS[i])}</b><span>${lab}</span></div>`).join("");
   const ads = c.ads(nm).map(([t, txt]) => `<div class="ny-ad"><b>${t}</b><span>${txt}</span></div>`).join("");
   const news = filled(o.t1) ? nl(o.t1) : c.news(nm);
+  const pill = ["Ярилцлага", !noNums && "Тоо баримт", !noAds && "Зар", wide && "Зураг"].filter(Boolean).join(" · ");
+  const weather = `<div class="ny-box"><b>Цаг агаарын мэдээ</b><span>Шинэ жилийн шөнө: ${c.weather} Агаарын хэм +∞°.</span></div>`;
+  const backRest = wide ? `<div class="ny-wide">
+        ${nyPh(ph, 4, "g w1")}
+        <div class="ny-col">
+          ${split < qa.length ? `<div class="ny-qa fit${ag(qa[split].a)}" data-base="10.9" data-tb="qa2">${qaItems[split]}</div>` : ""}
+          ${weather}
+        </div>
+        <div class="ny-col">${nyPh(ph, 5, "g b3")}</div>
+      </div>` : `<div class="ny-col">
+        ${noNums ? "" : `<h3 class="ny-h">Тоогоор: ${yr} он</h3>
+        ${stats}`}
+        ${nyPh(ph, 4, "g b2")}
+        ${weather}
+      </div>
+      <div class="ny-col">
+        ${noAds ? "" : `<h3 class="ny-h">Зар мэдээ</h3>
+        ${ads}`}
+        ${nyPh(ph, 5, "g b3")}
+      </div>`;
   return `
   <section class="page ny-page ny-back ny-v-${v}">
     <div class="ny-in">
     ${nyTop(mast, "2-р нүүр", next)}
     <div class="ny-title b">ШИНЭ ЖИЛ</div>
-    ${nyStrip(dateMn(o.date), "Ярилцлага · Тоо баримт · Зар", c.price)}
+    ${nyStrip(dateMn(o.date), pill, c.price)}
     <div class="ny-cols">
       <div class="ny-col">
         <h3 class="ny-h">Онцгой ярилцлага: ${k.voc ? W : nm}</h3>
         ${nyPh(ph, 3, "g b1")}
-        <div class="ny-qa fit${ag(...qa.map((x) => x.a))}" data-base="10.9" data-tb="qa">${qaHtml}</div>
+        <div class="ny-qa fit${ag(...qa.slice(0, split).map((x) => x.a))}" data-base="10.9" data-tb="qa">${qaHtml}</div>
       </div>
-      <div class="ny-col">
-        <h3 class="ny-h">Тоогоор: ${yr} он</h3>
-        ${stats}
-        ${nyPh(ph, 4, "g b2")}
-        <div class="ny-box"><b>Цаг агаарын мэдээ</b><span>Шинэ жилийн шөнө: ${c.weather} Агаарын хэм +∞°.</span></div>
-      </div>
-      <div class="ny-col">
-        <h3 class="ny-h">Зар мэдээ</h3>
-        ${ads}
-        ${nyPh(ph, 5, "g b3")}
-      </div>
+      ${backRest}
     </div>
     <div class="ny-brand"><b>&lt;3 Зөвхөн түүнд цэцэгс</b><span>Энэ сонинг цэцгийн баглаанд ороож, зөвхөн түүнд зориулан хэвлэв.</span><span class="u">bouquet.zuvhuntuund.com</span></div>
     </div>
