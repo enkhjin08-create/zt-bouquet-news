@@ -611,14 +611,28 @@ function newyear(o) {
   const qaItems = qa.map((x, i) => `<p class="q">— ${esc(x.q)}</p><p class="a">— ${or(x.a, c.qaS[i] || "Хариултаа энд бичнэ.")}</p>`);
   // Захиалга бүрээр «Тоогоор», «Зар мэдээ» хэсгийг хасаж болно
   const noNums = !!o.nyx?.includes("nums"), noAds = !!o.nyx?.includes("ads"), wide = noNums && noAds;
-  const split = wide && qa.length > 1 ? qa.length - 1 : qa.length; // өргөн хувилбарт сүүлийн асуултыг дунд баганад гаргана
+  const qaFront = !!o.nyx?.includes("qafront"); // ярилцлагыг нүүр хуудсанд гаргана
+  const split = wide && !qaFront && qa.length > 1 ? qa.length - 1 : qa.length; // өргөн хувилбарт сүүлийн асуултыг дунд баганад гаргана
   const qaHtml = qaItems.slice(0, split).join("");
   const nums = o.nums || [];
   const stats = c.stats.map((lab, i) => `<div class="ny-stat"><b>${i === 3 && !filled(nums[3]) ? "∞" : or(nums[i], c.numsS[i])}</b><span>${lab}</span></div>`).join("");
   const ads = c.ads(nm).map(([t, txt]) => `<div class="ny-ad"><b>${t}</b><span>${txt}</span></div>`).join("");
   const news = filled(o.t1) ? nl(o.t1) : c.news(nm);
-  const pill = ["Ярилцлага", !noNums && "Тоо баримт", !noAds && "Зар", wide && "Зураг"].filter(Boolean).join(" · ");
+  const pill = [qaFront ? "Онцгой мэдээ" : "Ярилцлага", !noNums && "Тоо баримт", !noAds && "Зар", wide && "Зураг"].filter(Boolean).join(" · ");
   const weather = `<div class="ny-box"><b>Цаг агаарын мэдээ</b><span>Шинэ жилийн шөнө: ${c.weather} Агаарын хэм +∞°.</span></div>`;
+  const qaSec = `<h3 class="ny-h">Онцгой ярилцлага: ${k.voc ? W : nm}</h3>`;
+  const qaBody = `<div class="ny-qa fit${ag(...qa.slice(0, split).map((x) => x.a))}" data-base="10.9" data-tb="qa">${qaHtml}</div>`;
+  const letterSec = `<div class="ny-sec${ag(o.message)}">
+          <h3 class="ny-h">${c.letterHead}</h3>
+          <div class="ny-txt ny-letter fit" data-base="10.9" data-tb="msg"><p>${or(o.message, c.letterS)}</p></div>
+          <p class="ny-sign">${c.signWord}, ${from}</p>
+        </div>`;
+  const momentsSec = `<div class="ny-sec${ag(...(o.wishes || []))}">
+          <h3 class="ny-h">${c.momentsHead}</h3>
+          <ul class="ny-list">${moments}</ul>
+        </div>`;
+  const newsSec = `<h3 class="ny-h">Онцгой мэдээ</h3>
+        <div class="ny-txt ny-news fit" data-base="10.9" data-tb="t1"><p>${news}</p></div>`;
   const backRest = wide ? `<div class="ny-wide">
         ${nyPh(ph, 4, "g w1")}
         <div class="ny-col">
@@ -643,14 +657,27 @@ function newyear(o) {
     ${nyTop(mast, "2-р нүүр", next)}
     <div class="ny-title b">ШИНЭ ЖИЛ</div>
     ${nyStrip(dateMn(o.date), pill, c.price)}
-    <div class="ny-cols">
+    ${qaFront && wide ? `<div class="ny-cols two">
       <div class="ny-col">
-        <h3 class="ny-h">Онцгой ярилцлага: ${k.voc ? W : nm}</h3>
+        ${nyPh(ph, 4, "g w1")}
         ${nyPh(ph, 3, "g b1")}
-        <div class="ny-qa fit${ag(...qa.slice(0, split).map((x) => x.a))}" data-base="10.9" data-tb="qa">${qaHtml}</div>
+      </div>
+      <div class="ny-col">
+        ${newsSec}
+        ${momentsSec}
+        ${nyPh(ph, 5, "g b3")}
+        ${weather}
+      </div>
+    </div>` : `<div class="ny-cols">
+      <div class="ny-col">
+        ${qaFront ? `${newsSec}
+        ${momentsSec}
+        ${nyPh(ph, 3, "g b1")}` : `${qaSec}
+        ${nyPh(ph, 3, "g b1")}
+        ${qaBody}`}
       </div>
       ${backRest}
-    </div>
+    </div>`}
     <div class="ny-brand"><b>&lt;3 Зөвхөн түүнд цэцэгс</b><span>Энэ сонинг цэцгийн баглаанд ороож, зөвхөн түүнд зориулан хэвлэв.</span><span class="u">bouquet.zuvhuntuund.com</span></div>
     </div>
   </section>
@@ -665,16 +692,11 @@ function newyear(o) {
     </div>
     <div class="ny-cols">
       <div class="ny-col">
-        <div class="ny-sec${ag(o.message)}">
-          <h3 class="ny-h">${c.letterHead}</h3>
-          <div class="ny-txt ny-letter fit" data-base="10.9" data-tb="msg"><p>${or(o.message, c.letterS)}</p></div>
-          <p class="ny-sign">${c.signWord}, ${from}</p>
-        </div>
-        <div class="ny-sec${ag(...(o.wishes || []))}">
-          <h3 class="ny-h">${c.momentsHead}</h3>
-          <ul class="ny-list">${moments}</ul>
-        </div>
+        ${qaFront ? `${qaSec}
         ${nyPh(ph, 1, "g f1")}
+        ${qaBody}` : `${letterSec}
+        ${momentsSec}
+        ${nyPh(ph, 1, "g f1")}`}
       </div>
       <div class="ny-col">
         ${nyPh(ph, 0, "g hero")}
@@ -688,8 +710,7 @@ function newyear(o) {
         </div>
       </div>
       <div class="ny-col">
-        <h3 class="ny-h">Онцгой мэдээ</h3>
-        <div class="ny-txt ny-news fit" data-base="10.9" data-tb="t1"><p>${news}</p></div>
+        ${qaFront ? letterSec : newsSec}
         ${nyPh(ph, 2, "g f3")}
         <div class="ny-greet"><b>${c.greet(greetName)}</b><span>${c.greetSub}</span></div>
       </div>

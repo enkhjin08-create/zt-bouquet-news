@@ -489,9 +489,10 @@ export function createEditor({ root, mode, onChange, footer }) {
             <input id="f-l2" data-k="l2" maxlength="30" placeholder="${par ? "Хамтдаа аялалд гарна" : "Хамт бүжиглэж сурах"}" value="${esc(order.l2 || "")}">
             <input id="f-l3" data-k="l3" maxlength="30" placeholder="${par ? "Өдөр бүр утасдана" : "Ням гаригийн өглөөний цай"}" value="${esc(order.l3 || "")}">
           </div></div>
-        <div class="field"><label>Ар нүүрэнд оруулах хэсэг</label>
+        <div class="field"><label>Сонинд оруулах хэсэг</label>
           <label><input type="checkbox" data-nyx="nums" ${hide("nums") ? "" : "checked"}> Тоогоор (тоо баримт)</label>
-          <label><input type="checkbox" data-nyx="ads" ${hide("ads") ? "" : "checked"}> Зар мэдээ</label></div>
+          <label><input type="checkbox" data-nyx="ads" ${hide("ads") ? "" : "checked"}> Зар мэдээ</label>
+          <label><input type="checkbox" data-nyx="qafront" ${hide("qafront") ? "checked" : ""}> Ярилцлагыг нүүр хуудсанд гаргах</label></div>
         <div class="field" ${hide("nums") ? "hidden" : ""}><label>Тоо баримт (ойролцоо тоо бичихэд болно)</label>
           <div class="row2">${stats.map((lab, i) => `<div class="field"><label for="n-${i}">… ${lab}</label><input id="n-${i}" data-num="${i}" maxlength="12" placeholder="${i === 3 ? "∞" : ["24", "17", "130"][i]}" value="${esc(order.nums?.[i] || "")}"></div>`).join("")}</div></div>
         <div class="field"><label for="f-t1">Онцгой мэдээ (хоосон бол бэлэн бичвэр орно)</label>
@@ -723,7 +724,7 @@ export function createEditor({ root, mode, onChange, footer }) {
     if (d.occ) { order.occ = t.value; buildForm(); render(); return; }
     if (d.nyv) { order.nyv = t.value; nyQa(order, "newyear"); buildForm(); render(); return; }
     if (d.nyx) {
-      order.nyx = (order.nyx || []).filter((x) => x !== d.nyx).concat(t.checked ? [] : [d.nyx]);
+      order.nyx = (order.nyx || []).filter((x) => x !== d.nyx).concat(t.checked === (d.nyx === "qafront") ? [d.nyx] : []);
       buildForm(); render(); return;
     }
     if (d.addr) { order.delivery.address = t.value; onChange?.(order); return; }

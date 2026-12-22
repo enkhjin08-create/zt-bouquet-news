@@ -83,7 +83,7 @@ const clean = (body) => {
     l3: str(body.l3, 30),
     nyv: ["couple", "mom", "dad", "friend"].includes(body.nyv) ? body.nyv : "",
     nums: (Array.isArray(body.nums) ? body.nums : []).slice(0, 4).map((n) => str(n, 12)),
-    nyx: ["nums", "ads"].filter((k) => Array.isArray(body.nyx) && body.nyx.includes(k)),
+    nyx: ["nums", "ads", "qafront"].filter((k) => Array.isArray(body.nyx) && body.nyx.includes(k)),
     tx: cleanTx(body.tx),
     qa: (Array.isArray(body.qa) ? body.qa : []).slice(0, 8).map((x) => ({ q: str(x?.q, 300), a: str(x?.a, 3000) })),
     wishes: (Array.isArray(body.wishes) ? body.wishes : []).slice(0, 8).map((w) => str(w, 60)),

@@ -592,6 +592,10 @@
 .ny-wide { grid-column: span 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: minmax(0, 11fr) minmax(0, 9fr); gap: 3.2mm 4.8mm; min-width: 0; min-height: 0; }
 .ny-wide > .ny-ph { grid-column: span 2; }
 .ny-wide .ny-col { justify-content: space-between; }
+/* Ярилцлага нүүрэнд гарсан үеийн ар нүүр: хоёр өргөн багана */
+.ny-cols.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ny-cols.two .w1 { flex-grow: 2; }
+.ny-cols.two .b1 { flex-grow: 3; }
 .ny-foot { margin-top: auto; border-top: .8mm double var(--ink); padding-top: 1.9mm; display: flex; justify-content: space-between; gap: 3mm; font: 400 9pt "Open Sans", sans-serif; flex: none; }
 .ny-foot .u, .ny-brand .u { font-weight: 600; }
 .ny-brand { margin-top: auto; border: .8mm double var(--ink); border-radius: 2.1mm; padding: 3.2mm 4.2mm; text-align: center; display: flex; flex-direction: column; gap: 1mm; font: 400 9pt/1.4 "Open Sans", sans-serif; flex: none; }
