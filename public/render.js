@@ -759,7 +759,20 @@ export function renderSheet(el, order) {
     if (v.c) { n.style.setProperty("--tc", v.c); n.classList.add("tc"); }
   });
   fitAll(el);
+  rescueLost(el);
   markSpill(el);
+}
+
+// Чирж хуудасны гадагш гаргасан (сонины дотор огт харагдахгүй болсон) текст, зургийг анхны байрлал руу буцаана
+function rescueLost(el) {
+  const sr = el.getBoundingClientRect();
+  if (sr.width <= 0) return;
+  el.querySelectorAll("[data-fr], [data-tb]").forEach((n) => {
+    if (!n.style.translate) return;
+    const r = n.getBoundingClientRect();
+    if (r.width <= 0 && r.height <= 0) return;
+    if (r.right < sr.left || r.left > sr.right || r.bottom < sr.top || r.top > sr.bottom) n.style.translate = "";
+  });
 }
 
 // Зөөсөн зураг/текст нөгөө нүүр рүү гарвал хайчлагдахгүй, нөгөө нүүрний дээр харагдана
